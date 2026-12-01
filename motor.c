@@ -111,7 +111,7 @@ void motor_update(Motor *motor)
         motor->rpm = (float)pulses *60.0f *1000000.0f/ 
         (motor->encoder_ppr * (float)elapsed);
         
-        printf("rpm = %.3f, dt= %lu\r\n", motor->rpm, (unsigned long)elapsed);
+        // printf("rpm = %.3f, dt= %lu\r\n", motor->rpm, (unsigned long)elapsed);
 
         motor-> last_update_us = now;
     }

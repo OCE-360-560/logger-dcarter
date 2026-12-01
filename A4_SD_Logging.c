@@ -78,8 +78,21 @@ int main()
     motor_init(&my_motor);
 
     // setting motor duty cycle (normal and stretch exercise)
-    motor_set_duty_cycle(&my_motor, 0.0f); // Set initial motor speed to 0%
+    motor_set_duty_cycle(&my_motor, 0.6f); // Set initial motor speed to 0%
     // motor_set_duty_cycle(&my_motor, duty_motor); // Set initial motor speed to 0%
+
+
+    // ina219 code
+    INA219 ina;
+    if (ina219_init(&ina, I2C_BUS, INA219_ADDR_40, 0.1f, 3.2f) != 0)
+    {
+        printf("INA219 init failed\r\n");
+        halt();
+    }
+    printf("INA219 raedy\r\n");
+
+    double next_sample_t = get_absolute_time(); // first sample delayed by one period
+    sleep_ms(SAMPLE_RATE_MS);
 
     while (true)
     {
@@ -98,9 +111,9 @@ int main()
 
         
         // Brushless motor code (normal and stretch goal)
-        motor_set_duty_cycle(&my_motor, 0.25f); // Set motor speed to 50%
+        /* motor_set_duty_cycle(&my_motor, 0.25f); // Set motor speed to 50%
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
-        printf("encoder_ppr: %.3f, rpm: %0.3f \r\n", my_motor.encoder_ppr, my_motor.rpm);
+         printf("encoder_ppr: %.3f, rpm: %0.3f \r\n", my_motor.encoder_ppr, my_motor.rpm);
         sleep_ms(SAMPLE_PERIOD_MS); // Wait for 3 second
 
         motor_set_duty_cycle(&my_motor, 0.5f);  // Set motor speed to 0%
@@ -118,17 +131,34 @@ int main()
         printf("encoder_ppr: %.3f, rpm: %0.3f \r\n", my_motor.encoder_ppr, my_motor.rpm);
         sleep_ms(SAMPLE_PERIOD_MS);            // Wait for 3 second 
 
-        motor_set_duty_cycle(&my_motor, 0.0f); // Set motor speed to 0%
+         motor_set_duty_cycle(&my_motor, 0.0f); // Set motor speed to 0%
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
         printf("encoder_ppr: %.3f, rpm: %0.3f \r\n", my_motor.encoder_ppr, my_motor.rpm);
-        sleep_ms(SAMPLE_PERIOD_MS);            // Wait for 3 second 
+        sleep_ms(SAMPLE_PERIOD_MS);            // Wait for 3 second  */
 
-        // motor_update(&my_motor);                     // Update encoder count and calculate RPM
-        // sleep_ms(500);
+        motor_update(&my_motor);                     // Update encoder count and calculate RPM
+        sleep_ms(500);
         // Stretch goal
         /* motor_set_duty_cycle(&my_motor, duty_motor); // Set motor speed based upon pitch angle (stretch)
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
         sleep_ms(100);
         */
+               // INA219
+        float volts = ina219_read_bus_voltage(&ina);
+        float amps = ina219_read_current_amps(&ina);
+        float watts = ina219_read_power_watts(&ina);
+        printf("V=%.2f A=%.3f W=%.3f\r\n", volts, amps, watts);
+
+        sleep_ms(100);
+
+        double time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
+
+        imu_read_pose(&pose); // fills in main's pose; keeps the last one if nothing new arrived
+
+        // Write the data to the SD card
+/*         if (!sd_logger_write(time_s, volts, amps, watts, pitch_servo, duty_motor, &pose, &my_servo, &my_motor))
+
+            sleep_until(next_sample_t); */
+
     }
 }
