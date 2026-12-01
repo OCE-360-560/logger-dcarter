@@ -3,6 +3,7 @@
 #include "hardware/clocks.h"
 #include "pico/stdlib.h"
 #include "hardware/sync.h"
+#include <stdio.h>
 
 #define RPM_UPDATE_INTERVAL_US 100000 // Update RPM every 100 ms
 
@@ -98,7 +99,7 @@ void motor_update(Motor *motor)
     if (elapsed < RPM_UPDATE_INTERVAL_US){
         return;
     }
-    // printf("count = %d\r\n", motor->encoder_count);
+     printf("count = %d\r\n", motor->encoder_count);
     
     // Snapshot and reset encoder coutner atomically
         uint32_t irq_state = save_and_disable_interrupts();
@@ -109,7 +110,8 @@ void motor_update(Motor *motor)
         // pulses/ppr/elapsed time get revolution per micor seconds, then times 60.0*1,000,000 to get RPM
         motor->rpm = (float)pulses *60.0f *1000000.0f/ 
         (motor->encoder_ppr * (float)elapsed);
-
+        
+        printf("rpm = %.3f, dt= %lu\r\n", motor->rpm, (unsigned long)elapsed);
 
         motor-> last_update_us = now;
     }
