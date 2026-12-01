@@ -21,7 +21,7 @@
 #define SAMPLE_PERIOD_MS 3000
 #define SAMPLE_RATE_MS 100
 #define LOG_HEADER "time_s, volts, amps, watts,  pitch_servo, motor_roll, pitch_deg, roll_deg, servo_pulse, motor_rpm\r\n"
-#define PATH "Motor_data2.csv" // file name on the SD card
+#define PATH "Motor_lab_data.csv" // file name on the SD card
 
 //  Assignmnt 6
 #define I2C_BUS i2c1
@@ -61,7 +61,7 @@ int main()
                       .min_pulse_us = 500,
                       .max_pulse_us = 2500,
                       .pulse_us = 0};
-    // servo_init(&my_servo);
+    servo_init(&my_servo);
 
     // Motor testing code
     Motor my_motor = {
@@ -74,12 +74,11 @@ int main()
         .encoder_pin = 22,
         .encoder_ppr = 48/4 *4.4, // motor depends on 211.2/4.0 or 116.16 or 135
     };
-
     motor_init(&my_motor);
 
     // setting motor duty cycle (normal and stretch exercise)
-    motor_set_duty_cycle(&my_motor, 0.6f); // Set initial motor speed to 0%
-    // motor_set_duty_cycle(&my_motor, duty_motor); // Set initial motor speed to 0%
+    motor_set_duty_cycle(&my_motor, 0.0f); // Set initial motor speed to 0%
+    // motor_set_duty_cycle(&my_motor, duty_motor); // Set initial motor speed to 0% stretch goal
 
 
     // ina219 code
@@ -92,49 +91,58 @@ int main()
     printf("INA219 raedy\r\n");
 
     double next_sample_t = get_absolute_time(); // first sample delayed by one period
+    double time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
     sleep_ms(SAMPLE_RATE_MS);
 
     while (true)
     {
         // Servo testing code (normal for 0-180), and stretch goal of based upon pitch angle
-        //servo_set_angle(&my_servo, 0.0f);
-       // printf("Angle: %.3f, PWN pulse (us): %d \r\n", 0.0f, my_servo.pulse_us);
-       // sleep_ms(SAMPLE_PERIOD_MS);
+        servo_set_angle(&my_servo, 0.0f);
+        time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
+        printf("time: %.3f, Angle: %.3f, PWN pulse (us): %d \r\n", time_s, 0.0f, my_servo.pulse_us);
+        sleep_ms(SAMPLE_PERIOD_MS);
 
-       // servo_set_angle(&my_servo, 90.0f);
-        //printf("Angle: %.3f, PWN pulse (us): %d \r\n", 90.0f, my_servo.pulse_us);
-       // sleep_ms(SAMPLE_PERIOD_MS);
+        servo_set_angle(&my_servo, 90.0f);
+        time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
+        printf("time: %.3f, Angle: %.3f, PWN pulse (us): %d \r\n", time_s, 90.0f, my_servo.pulse_us);
+        sleep_ms(SAMPLE_PERIOD_MS);
 
-       // servo_set_angle(&my_servo, 180.0f);
-       // printf("Angle: %.3f, PWN pulse (us): %d \r\n", 180.0f, my_servo.pulse_us);
-        //sleep_ms(SAMPLE_PERIOD_MS);
+        servo_set_angle(&my_servo, 180.0f);
+        time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
+        printf("time: %.3f, Angle: %.3f, PWN pulse (us): %d \r\n", time_s, 180.0f, my_servo.pulse_us);
+        sleep_ms(SAMPLE_PERIOD_MS);
 
         
         // Brushless motor code (normal and stretch goal)
-        /* motor_set_duty_cycle(&my_motor, 0.25f); // Set motor speed to 50%
+        motor_set_duty_cycle(&my_motor, 0.25f); // Set motor speed to 50%
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
-         printf("encoder_ppr: %.3f, rpm: %0.3f \r\n", my_motor.encoder_ppr, my_motor.rpm);
+        time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
+        printf("time: %.3f, encoder_ppr: %.3f, rpm: %0.3f \r\n", time_s, my_motor.encoder_ppr, my_motor.rpm);
         sleep_ms(SAMPLE_PERIOD_MS); // Wait for 3 second
 
         motor_set_duty_cycle(&my_motor, 0.5f);  // Set motor speed to 0%
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
-        printf("encoder_ppr: %.3f, rpm: %0.3f \r\n", my_motor.encoder_ppr, my_motor.rpm);
+        time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
+        printf("time: %.3f, encoder_ppr: %.3f, rpm: %0.3f \r\n", time_s, my_motor.encoder_ppr, my_motor.rpm);
         sleep_ms(SAMPLE_PERIOD_MS);            // Wait for 3 second
 
         motor_set_duty_cycle(&my_motor, 0.75f); // Set motor speed to -50%
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
-        printf("encoder_ppr: %.3f, rpm: %0.3f \r\n", my_motor.encoder_ppr, my_motor.rpm);
+        time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
+        printf("time: %.3f, encoder_ppr: %.3f, rpm: %0.3f \r\n", time_s, my_motor.encoder_ppr, my_motor.rpm);
         sleep_ms(SAMPLE_PERIOD_MS);              // Run motor for 3 seconds
 
         motor_set_duty_cycle(&my_motor, 1.0f); // Set motor speed to 0%
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
-        printf("encoder_ppr: %.3f, rpm: %0.3f \r\n", my_motor.encoder_ppr, my_motor.rpm);
+        time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
+        printf("time: %.3f, encoder_ppr: %.3f, rpm: %0.3f \r\n", time_s, my_motor.encoder_ppr, my_motor.rpm);
         sleep_ms(SAMPLE_PERIOD_MS);            // Wait for 3 second 
 
          motor_set_duty_cycle(&my_motor, 0.0f); // Set motor speed to 0%
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
-        printf("encoder_ppr: %.3f, rpm: %0.3f \r\n", my_motor.encoder_ppr, my_motor.rpm);
-        sleep_ms(SAMPLE_PERIOD_MS);            // Wait for 3 second  */
+        time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
+        printf("time: %.3f, encoder_ppr: %.3f, rpm: %0.3f \r\n", time_s, my_motor.encoder_ppr, my_motor.rpm);
+        sleep_ms(SAMPLE_PERIOD_MS);            // Wait for 3 second  
 
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
         sleep_ms(500);
@@ -147,7 +155,8 @@ int main()
         float volts = ina219_read_bus_voltage(&ina);
         float amps = ina219_read_current_amps(&ina);
         float watts = ina219_read_power_watts(&ina);
-        printf("V=%.2f A=%.3f W=%.3f\r\n", volts, amps, watts);
+        time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
+        printf("time: %.3f, V=%.2f A=%.3f W=%.3f\r\n", time_s, volts, amps, watts);
 
         sleep_ms(100);
 
