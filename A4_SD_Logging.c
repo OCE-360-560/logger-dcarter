@@ -93,11 +93,13 @@ int main()
     double next_sample_t = get_absolute_time(); // first sample delayed by one period
     double time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
     sleep_ms(SAMPLE_RATE_MS);
+    float pitch_servo = pose.roll_deg + 90;
+    float duty_motor = pose.pitch_deg / 180;
 
     while (true)
     {
         // Servo testing code (normal for 0-180), and stretch goal of based upon pitch angle
-        servo_set_angle(&my_servo, 0.0f);
+        /* servo_set_angle(&my_servo, 0.0f);
         time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
         printf("time: %.3f, Angle: %.3f, PWN pulse (us): %d \r\n", time_s, 0.0f, my_servo.pulse_us);
         sleep_ms(SAMPLE_PERIOD_MS);
@@ -110,11 +112,12 @@ int main()
         servo_set_angle(&my_servo, 180.0f);
         time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
         printf("time: %.3f, Angle: %.3f, PWN pulse (us): %d \r\n", time_s, 180.0f, my_servo.pulse_us);
-        sleep_ms(SAMPLE_PERIOD_MS);
+        sleep_ms(SAMPLE_PERIOD_MS); */
 
-        
+        servo_set_angle(&my_servo, pitch_servo); // servo angle based upon roll angle (stretch)
+
         // Brushless motor code (normal and stretch goal)
-        motor_set_duty_cycle(&my_motor, 0.25f); // Set motor speed to 50%
+        /* motor_set_duty_cycle(&my_motor, 0.25f); // Set motor speed to 50%
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
         time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
         printf("time: %.3f, encoder_ppr: %.3f, rpm: %0.3f \r\n", time_s, my_motor.encoder_ppr, my_motor.rpm);
@@ -142,15 +145,13 @@ int main()
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
         time_s = to_ms_since_boot(get_absolute_time()) / 1000.0; // convert millisec to sec
         printf("time: %.3f, encoder_ppr: %.3f, rpm: %0.3f \r\n", time_s, my_motor.encoder_ppr, my_motor.rpm);
-        sleep_ms(SAMPLE_PERIOD_MS);            // Wait for 3 second  
+        sleep_ms(SAMPLE_PERIOD_MS);            // Wait for 3 second   */
 
-        motor_update(&my_motor);                     // Update encoder count and calculate RPM
-        sleep_ms(500);
         // Stretch goal
-        /* motor_set_duty_cycle(&my_motor, duty_motor); // Set motor speed based upon pitch angle (stretch)
+        motor_set_duty_cycle(&my_motor, duty_motor); // Set motor speed based upon pitch angle (stretch)
         motor_update(&my_motor);                     // Update encoder count and calculate RPM
         sleep_ms(100);
-        */
+       
                // INA219
         float volts = ina219_read_bus_voltage(&ina);
         float amps = ina219_read_current_amps(&ina);
@@ -165,9 +166,9 @@ int main()
         imu_read_pose(&pose); // fills in main's pose; keeps the last one if nothing new arrived
 
         // Write the data to the SD card
-/*         if (!sd_logger_write(time_s, volts, amps, watts, pitch_servo, duty_motor, &pose, &my_servo, &my_motor))
+        if (!sd_logger_write(time_s, volts, amps, watts, pitch_servo, duty_motor, &pose, &my_servo, &my_motor))
 
-            sleep_until(next_sample_t); */
+            sleep_until(next_sample_t);
 
     }
 }
