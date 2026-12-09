@@ -77,16 +77,33 @@ bool sd_logger_open(const char *path, const char *header)
 
 /** Append one line and sync it to the card.
  * Returns false if any part didn't reach the card. */
-bool sd_logger_write(double time_s, float volts, float amps, float watts, float pitch_servo, float duty_motor, imu_pose_t *pose, Servo *servo,Motor *motor)
+// bool sd_logger_write(double time_s, float volts, float amps, float watts, float pitch_servo, float duty_motor, imu_pose_t *pose, Servo *servo,Motor *motor)
+bool sd_logger_write(double time_s, float volts, float amps, float watts, Servo *servo, Motor *motor)
 {
     char line[256];
-    int len = snprintf(line, sizeof line, "%.3f, %.6f, %.6f, %.6f, %.6f, %.6f,%.6f, %.6f, %d, %.6f\r\n",
+    // int len = snprintf(line, sizeof line, "%.3f, %.6f, %.6f, %.6f, %.6f, %.6f,%.6f, %.6f, %d, %.6f\r\n",
+    //                    time_s, volts, amps,
+    //                    watts, pitch_servo, duty_motor, pose->pitch_deg, pose->roll_deg, servo->pulse_us, motor->rpm);
+    // int len = snprintf(line, sizeof line, "%.3f, %.6f, %.6f, %.6f, %.6f, %.6f,%.6f, %.6f, %d, %.6f\r\n",
+    int len = snprintf(line, sizeof line, "%.3f, %.6f, %.6f, %.6f, %.6f, %.6f\r\n",
                        time_s, volts, amps,
-                       watts, pitch_servo, duty_motor, pose->pitch_deg, pose->roll_deg, servo->pulse_us, motor->rpm);
+                       watts, servo->pulse_us, motor->rpm);
 
     f_write(&log_file, line, len, &bw); // into the buffer
     f_sync(&log_file);                  // onto the card
 };
+
+bool sd_logger_write_txt(double time_s, float volts, float amps, float watts, Servo *servo, Motor *motor)
+{
+    char line[256];
+   int len = snprintf(line, sizeof line, "%.3f, %.6f, %.6f, %.6f, %.6f, %.6f\r\n",
+                       time_s, volts, amps,
+                       watts, servo->pulse_us, motor->rpm);
+    
+    f_write(&log_file, line, len, &bw); // into the buffer
+    f_sync(&log_file);                  // onto the card
+};
+
 
 /** Close the file and unmount. Safe to remove after. */
 void sd_logger_close(void)

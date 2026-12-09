@@ -18,7 +18,8 @@ typedef struct {
     uint16_t period_us;         // Minimum pulse width in microseconds (e.g., 1000)
     uint16_t min_pulse_us;     // Minimum pulse width in microseconds (e.g., 1000)
     uint16_t max_pulse_us;     // Maximum pulse width in microseconds (e.g., 2000)
-    uint16_t pulse_us;
+    // uint16_t pulse_us;
+        float pulse_us;
 } Servo;
 
 void servo_init(Servo *servo);
